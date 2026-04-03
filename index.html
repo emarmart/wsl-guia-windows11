@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WSL en Windows 11 - Guía Interactiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a2332;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f59e0b;
+            --accent-pink: #ec4899;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 24px;
+            height: 24px;
+            border-right: 3px solid var(--accent-blue);
+            border-bottom: 3px solid var(--accent-blue);
+            transform: rotate(45deg);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(12px); }
+        }
+
+        /* Sections */
+        section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* What is WSL */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .intro-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .intro-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.1);
+        }
+
+        .intro-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .intro-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-cyan);
+        }
+
+        .intro-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Version Comparison */
+        .version-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .version-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .version-card.wsl1 {
+            border-top: 4px solid var(--accent-orange);
+        }
+
+        .version-card.wsl2 {
+            border-top: 4px solid var(--accent-green);
+        }
+
+        .version-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .version-card.wsl1 h3 { color: var(--accent-orange); }
+        .version-card.wsl2 h3 { color: var(--accent-green); }
+
+        .version-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .version-card li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .version-card li::before {
+            content: '→';
+            color: var(--accent-blue);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .badge.wsl1 { background: rgba(245, 158, 11, 0.2); color: var(--accent-orange); }
+        .badge.wsl2 { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+
+        /* Architecture Diagram */
+        .architecture {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem 0;
+            position: relative;
+        }
+
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .arch-layer {
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .arch-layer:hover {
+            transform: scale(1.02);
+        }
+
+        .arch-layer.windows {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1px solid var(--accent-blue);
+        }
+
+        .arch-layer.wsl {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+            border: 1px solid var(--accent-green);
+        }
+
+        .arch-layer.kernel {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(236, 72, 153, 0.2));
+            border: 1px solid var(--accent-orange);
+        }
+
+        .arch-layer h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .arch-layer p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .arch-arrow {
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Terminal Simulator */
+        .terminal-section {
+            margin: 3rem 0;
+        }
+
+        .terminal {
+            background: #0d1117;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+        }
+
+        .terminal-header {
+            background: #161b22;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27c93f; }
+
+        .terminal-title {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+
+        .terminal-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .terminal-tab {
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .terminal-tab:hover, .terminal-tab.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .terminal-body {
+            padding: 1.5rem;
+            min-height: 250px;
+        }
+
+        .terminal-line {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        .terminal-line .prompt {
+            color: var(--accent-green);
+        }
+
+        .terminal-line .command {
+            color: var(--text-primary);
+        }
+
+        .terminal-line .output {
+            color: var(--text-secondary);
+        }
+
+        .terminal-line .highlight {
+            color: var(--accent-cyan);
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Connection Flow */
+        .connection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .connection-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .connection-card:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);
+        }
+
+        .connection-card .number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            border-radius: 50%;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .connection-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-purple);
+        }
+
+        .connection-card .code-block {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 0.75rem;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            overflow-x: auto;
+        }
+
+        /* Installation Steps */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .step {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .step-content h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content .code-inline {
+            background: #0d1117;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-green);
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        /* Use Cases */
+        .use-cases {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .use-case {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .use-case:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-green);
+        }
+
+        .use-case .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .use-case h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-green);
+        }
+
+        .use-case p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Interactive Demo */
+        .demo-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-btn {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .demo-btn:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .demo-output {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .demo-output .line {
+            margin-bottom: 0.25rem;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .architecture {
+                padding: 1.5rem;
+            }
+
+            .step {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-content">
+            <h1>WSL en Windows 11</h1>
+            <p class="subtitle">Linux dentro de Windows, sin máquinas virtuales ni dual boot</p>
+        </div>
+        <div class="scroll-indicator">
+            <span></span>
+        </div>
+    </div>
+
+    <!-- ¿Qué es WSL? -->
+    <section>
+        <h2 class="section-title fade-in">¿Qué es WSL?</h2>
+        <p class="section-subtitle fade-in">Windows Subsystem for Linux te permite ejecutar un sistema Linux completo dentro de Windows</p>
+
+        <div class="intro-grid">
+            <div class="intro-card fade-in">
+                <div class="icon">🐧</div>
+                <h3>Linux nativo</h3>
+                <p>Kernel Linux real ejecutándose dentro de Windows, sin emulación ni traducción de llamadas al sistema.</p>
+            </div>
+            <div class="intro-card fade-in">
+                <div class="icon">⚡</div>
+                <h3>Ultraligero</h3>
+                <p>Una VM optimizada que consume mínimos recursos comparada con VirtualBox o VMware.</p>
+            </div>
+            <div class="intro-card fade-in">
+                <div class="icon">🔗</div>
+                <h3>Integración total</h3>
+                <p>Accede a archivos de Windows desde Linux y viceversa. Comparte red, variables de entorno y más.</p>
+            </div>
+            <div class="intro-card fade-in">
+                <div class="icon">🛠️</div>
+                <h3>Para desarrolladores</h3>
+                <p>Node.js, Python, Docker, Git... Todas las herramientas Linux sin salir de Windows.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- WSL 1 vs WSL 2 -->
+    <section>
+        <h2 class="section-title fade-in">WSL 1 vs WSL 2</h2>
+        <p class="section-subtitle fade-in">Dos arquitecturas diferentes, elige la que mejor se adapte a ti</p>
+
+        <div class="version-comparison">
+            <div class="version-card wsl1 fade-in">
+                <h3>WSL 1</h3>
+                <ul>
+                    <li>Traduce llamadas de sistema Linux → Windows</li>
+                    <li>Sin kernel Linux real</li>
+                    <li>Acceso rápido a archivos de Windows</li>
+                    <li>Compatible con la mayoría de herramientas CLI</li>
+                    <li>Menor consumo de memoria</li>
+                </ul>
+                <span class="badge wsl1">Traducción de syscalls</span>
+            </div>
+            <div class="version-card wsl2 fade-in">
+                <h3>WSL 2</h3>
+                <ul>
+                    <li>Kernel Linux 5.15 real</li>
+                    <li>VM ultraligera con Hyper-V</li>
+                    <li>Compatibilidad 100% con Linux</li>
+                    <li>Docker nativo funcionando</li>
+                    <li>Mayor rendimiento en operaciones de archivos Linux</li>
+                </ul>
+                <span class="badge wsl2">Recomendado ✅</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Arquitectura -->
+    <section>
+        <h2 class="section-title fade-in">Arquitectura</h2>
+        <p class="section-subtitle fade-in">Así es como funciona WSL por dentro</p>
+
+        <div class="architecture fade-in">
+            <div class="arch-layers">
+                <div class="arch-layer windows" onclick="showArchInfo('windows')">
+                    <h4>🪟 Windows 11</h4>
+                    <p>PowerShell, CMD, Explorador de archivos, Aplicaciones nativas</p>
+                </div>
+                <div class="arch-arrow">↕</div>
+                <div class="arch-layer wsl" onclick="showArchInfo('wsl')">
+                    <h4>🔌 WSL 2 (Hyper-V)</h4>
+                    <p>Capa de virtualización ligera, integración bidireccional</p>
+                </div>
+                <div class="arch-arrow">↕</div>
+                <div class="arch-layer kernel" onclick="showArchInfo('kernel')">
+                    <h4>🐧 Kernel Linux + Distro</h4>
+                    <p>Ubuntu, Debian, Arch... con todas las herramientas GNU/Linux</p>
+                </div>
+            </div>
+            <div id="arch-info" style="margin-top: 1.5rem; padding: 1rem; background: rgba(59, 130, 246, 0.1); border-radius: 8px; display: none;"></div>
+        </div>
+    </section>
+
+    <!-- Terminal Interactiva -->
+    <section class="terminal-section">
+        <h2 class="section-title fade-in">Terminal Interactiva</h2>
+        <p class="section-subtitle fade-in">Haz clic en cada comando para ver qué hace</p>
+
+        <div class="terminal-tabs">
+            <div class="terminal-tab active" onclick="showTerminal('basic')">Básico</div>
+            <div class="terminal-tab" onclick="showTerminal('files')">Archivos</div>
+            <div class="terminal-tab" onclick="showTerminal('windows')">Windows ↔ Linux</div>
+            <div class="terminal-tab" onclick="showTerminal('dev')">Desarrollo</div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span class="terminal-title">eduardo@WSL:~</span>
+            </div>
+            <div class="terminal-body" id="terminal-content">
+                <!-- Content loaded by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Conexión Windows ↔ Linux -->
+    <section>
+        <h2 class="section-title fade-in">Conexión Windows ↔ Linux</h2>
+        <p class="section-subtitle fade-in">6 formas en que WSL se integra con Windows</p>
+
+        <div class="connection-grid">
+            <div class="connection-card fade-in">
+                <div class="number">1</div>
+                <h4>Linux → Windows</h4>
+                <p>Accede a tus discos de Windows desde Linux</p>
+                <div class="code-block">cd /mnt/c/Users/eduardo/Documents</div>
+            </div>
+            <div class="connection-card fade-in">
+                <div class="number">2</div>
+                <h4>Windows → Linux</h4>
+                <p>Ve tus archivos Linux desde el explorador</p>
+                <div class="code-block">\\wsl$\Ubuntu\home\eduardo</div>
+            </div>
+            <div class="connection-card fade-in">
+                <div class="number">3</div>
+                <h4>Ejecutar .exe desde Linux</h4>
+                <p>Lanza programas de Windows desde la terminal Linux</p>
+                <div class="code-block">code .  # Abre VS Code</div>
+            </div>
+            <div class="connection-card fade-in">
+                <div class="number">4</div>
+                <h4>Ejecutar Linux desde Windows</h4>
+                <p>Comandos Linux desde PowerShell</p>
+                <div class="code-block">wsl ls -la</div>
+            </div>
+            <div class="connection-card fade-in">
+                <div class="number">5</div>
+                <h4>Red compartida</h4>
+                <p>localhost funciona en ambos sistemas</p>
+                <div class="code-block">http://localhost:8000</div>
+            </div>
+            <div class="connection-card fade-in">
+                <div class="number">6</div>
+                <h4>PATH compartido</h4>
+                <p>Las herramientas de Windows son accesibles desde Linux</p>
+                <div class="code-block">notepad.exe archivo.txt</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instalación -->
+    <section>
+        <h2 class="section-title fade-in">Instalación en 3 pasos</h2>
+        <p class="section-subtitle fade-in">Más fácil imposible</p>
+
+        <div class="steps">
+            <div class="step fade-in">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Abre PowerShell como administrador</h4>
+                    <p>Busca "PowerShell" en el menú inicio, clic derecho → "Ejecutar como administrador"</p>
+                </div>
+            </div>
+            <div class="step fade-in">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Ejecuta el comando mágico</h4>
+                    <span class="code-inline">wsl --install</span>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Esto instala Ubuntu automáticamente. Reinicia cuando termine.</p>
+                </div>
+            </div>
+            <div class="step fade-in">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Configura tu usuario Linux</h4>
+                    <p>Elige nombre de usuario y contraseña. ¡Listo! Ya tienes Linux en Windows 🎉</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Casos de uso -->
+    <section>
+        <h2 class="section-title fade-in">Casos de uso</h2>
+        <p class="section-subtitle fade-in">¿Para qué puedes usar WSL?</p>
+
+        <div class="use-cases">
+            <div class="use-case fade-in">
+                <div class="emoji">🐍</div>
+                <h4>Desarrollo Python</h4>
+                <p>Entornos virtuales, pip, uv, Django, Flask...</p>
+            </div>
+            <div class="use-case fade-in">
+                <div class="emoji">🌐</div>
+                <h4>Desarrollo Web</h4>
+                <p>Node.js, npm, React, Next.js, Express</p>
+            </div>
+            <div class="use-case fade-in">
+                <div class="emoji">🐳</div>
+                <h4>Docker</h4>
+                <p>Contenedores nativos con Docker Desktop + WSL 2</p>
+            </div>
+            <div class="use-case fade-in">
+                <div class="emoji">📦</div>
+                <h4>Git & DevOps</h4>
+                <p>Git, SSH, CI/CD, herramientas de línea de comandos</p>
+            </div>
+            <div class="use-case fade-in">
+                <div class="emoji">🗄️</div>
+                <h4>Bases de datos</h4>
+                <p>PostgreSQL, MySQL, Redis, MongoDB</p>
+            </div>
+            <div class="use-case fade-in">
+                <div class="emoji">📝</div>
+                <h4>VS Code Remote</h4>
+                <p>Edita archivos Linux desde VS Code en Windows</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Interactiva -->
+    <section>
+        <h2 class="section-title fade-in">Demo Interactiva</h2>
+        <p class="section-subtitle fade-in">Explora comandos útiles de WSL</p>
+
+        <div class="demo-section fade-in">
+            <div class="demo-buttons">
+                <button class="demo-btn" onclick="runDemo('version')">📋 Ver versión WSL</button>
+                <button class="demo-btn" onclick="runDemo('list')">📂 Listar distros</button>
+                <button class="demo-btn" onclick="runDemo('python')">🐍 Python en WSL</button>
+                <button class="demo-btn" onclick="runDemo('explorer')">🪟 Abrir explorador</button>
+                <button class="demo-btn" onclick="runDemo('vscode')">💻 Abrir VS Code</button>
+                <button class="demo-btn" onclick="runDemo('network')">🌐 Servidor web</button>
+            </div>
+            <div class="demo-output" id="demo-output">
+                <div class="line" style="color: var(--text-secondary);">👆 Haz clic en un botón para ver el resultado...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Hecho con ❤️ desde WSL en Windows 11</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="https://learn.microsoft.com/es-es/windows/wsl/" target="_blank">Documentación oficial de WSL</a>
+        </p>
+    </footer>
+
+    <script>
+        // Terminal data
+        const terminalData = {
+            basic: [
+                { prompt: 'eduardo@wsl:~$', command: 'wsl --status' },
+                { output: 'Versión predeterminada: WSL 2' },
+                { output: '' },
+                { prompt: 'eduardo@wsl:~$', command: 'cat /etc/os-release | head -3' },
+                { output: 'PRETTY_NAME="Ubuntu 24.04.4 LTS"' },
+                { output: 'NAME="Ubuntu"' },
+                { output: 'VERSION_ID="24.04"' },
+                { prompt: 'eduardo@wsl:~$', command: 'uname -r' },
+                { output: '<span class="highlight">5.15.167.4-microsoft-standard-WSL2</span>' },
+            ],
+            files: [
+                { prompt: 'eduardo@wsl:~$', command: 'ls /mnt/c/' },
+                { output: '<span class="highlight">Program Files</span>  <span class="highlight">Users</span>  Windows  PerfLogs' },
+                { prompt: 'eduardo@wsl:~$', command: 'cd /mnt/c/Users/eduardo/Documents' },
+                { prompt: 'eduardo@wsl:/mnt/c/Users/eduardo/Documents$', command: 'ls' },
+                { output: 'proyecto_python/  notas.txt  datos.csv' },
+                { prompt: 'eduardo@wsl:/mnt/c/Users/eduardo/Documents$', command: 'pwd' },
+                { output: '<span class="highlight">/mnt/c/Users/eduardo/Documents</span>' },
+            ],
+            windows: [
+                { prompt: 'eduardo@wsl:~$', command: 'explorer.exe .' },
+                { output: '<span class="highlight">✅ Abre el explorador de Windows en el directorio actual</span>' },
+                { prompt: 'eduardo@wsl:~$', command: 'notepad.exe notas.txt' },
+                { output: '<span class="highlight">✅ Abre el Bloc de notas con el archivo</span>' },
+                { prompt: 'eduardo@wsl:~$', command: 'code .' },
+                { output: '<span class="highlight">✅ Abre VS Code conectado a WSL</span>' },
+                { prompt: 'eduardo@wsl:~$', command: 'ipconfig.exe | grep IPv4' },
+                { output: 'Dirección IPv4. . . . . . . . . . . . : <span class="highlight">192.168.1.42</span>' },
+            ],
+            dev: [
+                { prompt: 'eduardo@wsl:~$', command: 'python3 --version' },
+                { output: 'Python <span class="highlight">3.12.3</span>' },
+                { prompt: 'eduardo@wsl:~$', command: 'uv init mi-proyecto && cd mi-proyecto' },
+                { output: '✅ Proyecto inicializado con <span class="highlight">pyproject.toml</span>' },
+                { prompt: 'eduardo@wsl:~/mi-proyecto$', command: 'uv add requests flask' },
+                { output: 'Resolved 15 packages in <span class="highlight">0.3s</span>' },
+                { prompt: 'eduardo@wsl:~/mi-proyecto$', command: 'uv run python main.py' },
+                { output: '🚀 Servidor corriendo en <span class="highlight">http://localhost:5000</span>' },
+            ]
+        };
+
+        // Demo data
+        const demoData = {
+            version: [
+                { type: 'command', text: 'PS C:\\> wsl --version' },
+                { type: 'output', text: 'WSL versión: 2.4.10.0' },
+                { type: 'output', text: 'Versión del kernel: 5.15.167.4' },
+                { type: 'output', text: '' },
+                { type: 'success', text: '✅ WSL 2 está instalado y funcionando' },
+            ],
+            list: [
+                { type: 'command', text: 'PS C:\\> wsl --list --verbose' },
+                { type: 'output', text: '  NAME      STATE    VERSION' },
+                { type: 'highlight', text: '* Ubuntu    Running  2' },
+                { type: 'output', text: '  Debian    Stopped  2' },
+                { type: 'output', text: '' },
+                { type: 'info', text: '📂 Tienes 2 distros instaladas, Ubuntu está activa' },
+            ],
+            python: [
+                { type: 'command', text: 'eduardo@wsl:~$ python3 -c "import sys; print(sys.version)"' },
+                { type: 'output', text: '3.12.3 (main, Jan 15 2025, 12:00:00) [GCC 13.3.0]' },
+                { type: 'command', text: 'eduardo@wsl:~$ uv venv && source .venv/bin/activate' },
+                { type: 'success', text: '✅ Entorno virtual activado (.venv)' },
+                { type: 'command', text: '(.venv) eduardo@wsl:~$ uv add flask requests pytest' },
+                { type: 'output', text: 'Resolved 23 packages in 0.5s' },
+                { type: 'success', text: '🐍 Python + Flask + Requests + Pytest listos' },
+            ],
+            explorer: [
+                { type: 'command', text: 'eduardo@wsl:~/proyecto$ explorer.exe .' },
+                { type: 'output', text: '' },
+                { type: 'success', text: '🪟 Se abre el Explorador de Windows mostrando:' },
+                { type: 'output', text: '   \\\\wsl$\\Ubuntu\\home\\eduardo\\proyecto' },
+                { type: 'output', text: '' },
+                { type: 'info', text: '📁 Puedes arrastrar archivos entre Windows y Linux' },
+            ],
+            vscode: [
+                { type: 'command', text: 'eduardo@wsl:~/proyecto$ code .' },
+                { type: 'output', text: '' },
+                { type: 'success', text: '💻 VS Code se abre conectado a WSL' },
+                { type: 'output', text: '   Extensión "WSL" detectada ✅' },
+                { type: 'output', text: '   Terminal integrado: Ubuntu-WSL ✅' },
+                { type: 'output', text: '   Python interpreter: 3.12.3 (.venv) ✅' },
+                { type: 'info', text: '🔗 Todo funciona como si estuvieras en Linux nativo' },
+            ],
+            network: [
+                { type: 'command', text: 'eduardo@wsl:~$ python3 -m http.server 8000' },
+                { type: 'output', text: 'Serving HTTP on 0.0.0.0 port 8000...' },
+                { type: 'output', text: '' },
+                { type: 'success', text: '🌐 Abre en tu navegador de Windows:' },
+                { type: 'highlight', text: '   http://localhost:8000' },
+                { type: 'info', text: '🔗 La red es compartida entre WSL y Windows' },
+            ]
+        };
+
+        const archInfo = {
+            windows: '🪟 <strong>Windows 11</strong> ejecuta PowerShell, CMD, VS Code y todas tus aplicaciones. WSL aparece como un sistema de archivos más en <code>\\\\wsl$\\</code>. Puedes ejecutar comandos Linux con <code>wsl comando</code>.',
+            wsl: '🔌 <strong>WSL 2</strong> usa Hyper-V para crear una VM ultraligera que consume ~300MB de RAM. Se inicia en ~2 segundos. La integración de red permite acceder a servidores Linux desde Windows vía <code>localhost</code>.',
+            kernel: '🐧 El <strong>Kernel Linux</strong> es proporcionado por Microsoft y se actualiza automáticamente. Puedes elegir entre Ubuntu, Debian, Fedora, Alpine, etc. desde la Microsoft Store.'
+        };
+
+        // Functions
+        function showTerminal(tab) {
+            document.querySelectorAll('.terminal-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const content = document.getElementById('terminal-content');
+            content.innerHTML = '';
+
+            const lines = terminalData[tab];
+            lines.forEach((line, i) => {
+                const div = document.createElement('div');
+                div.className = 'terminal-line';
+                div.style.animationDelay = `${i * 0.15}s`;
+
+                if (line.prompt) {
+                    div.innerHTML = `<span class="prompt">${line.prompt}</span> <span class="command">${line.command}</span>`;
+                } else {
+                    div.innerHTML = `<span class="output">${line.output}</span>`;
+                }
+
+                content.appendChild(div);
+            });
+        }
+
+        function showArchInfo(layer) {
+            const info = document.getElementById('arch-info');
+            info.innerHTML = archInfo[layer];
+            info.style.display = 'block';
+        }
+
+        function runDemo(demo) {
+            const output = document.getElementById('demo-output');
+            output.innerHTML = '';
+
+            const lines = demoData[demo];
+            lines.forEach((line, i) => {
+                const div = document.createElement('div');
+                div.className = 'line';
+                div.style.animationDelay = `${i * 0.2}s`;
+
+                if (line.type === 'command') {
+                    div.innerHTML = `<span style="color: var(--accent-green);">$</span> <span style="color: var(--text-primary);">${line.text}</span>`;
+                } else if (line.type === 'success') {
+                    div.innerHTML = `<span style="color: var(--accent-green);">${line.text}</span>`;
+                } else if (line.type === 'highlight') {
+                    div.innerHTML = `<span style="color: var(--accent-cyan);">${line.text}</span>`;
+                } else if (line.type === 'info') {
+                    div.innerHTML = `<span style="color: var(--accent-orange);">${line.text}</span>`;
+                } else {
+                    div.innerHTML = `<span style="color: var(--text-secondary);">${line.text}</span>`;
+                }
+
+                output.appendChild(div);
+            });
+        }
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Initialize
+        showTerminal('basic');
+    </script>
+</body>
+</html>
